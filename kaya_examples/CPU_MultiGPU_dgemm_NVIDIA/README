@@ -1,0 +1,61 @@
+#!/bin/bash --login
+# This README file is an executable script.
+# To run type: ./README
+#
+# OBJECTIVE:
+# Demonstrate CPU and NVIDIA multi-GPU DGEMM
+# using manual CPU multiplication and NVIDIA cuBLAS.
+# Automatically detect and use all GPUs allocated by SLURM.
+
+set -e
+
+# ----------------------------------------------------------
+# Load compiler and CUDA modules
+# ----------------------------------------------------------
+
+module load gcc/14.3.0
+module load cuda/12.9.2
+
+module list
+
+# ----------------------------------------------------------
+# Copy source code from the getexample repository
+# ----------------------------------------------------------
+
+cp "$GE_DIR/src/CPU_MultiGPU_dgemm_NVIDIA.cu" .
+
+# ----------------------------------------------------------
+# Compile the NVIDIA DGEMM program
+# ----------------------------------------------------------
+
+nvcc -O3 -std=c++17 -arch=compute_70 -code=compute_70 \
+    -Xcompiler -pthread \
+    CPU_MultiGPU_dgemm_NVIDIA.cu \
+    -lcublas \
+    -o CPU_MultiGPU_dgemm_NVIDIA
+
+printf '\nCompilation successful.\n\n'
+
+# ----------------------------------------------------------
+# Submit the SLURM job
+# ----------------------------------------------------------
+
+jobid=$(sbatch --parsable CPU_MultiGPU_dgemm_NVIDIA.slurm)
+
+printf 'Job submitted successfully.\n'
+printf 'Job ID: %s\n\n' "$jobid"
+
+printf 'Check job status using:\n'
+printf 'squeue -u %s\n\n' "$USER"
+
+printf 'Results will be saved in:\n'
+printf '%s/CPU_MultiGPU_dgemm_NVIDIA_results/%s\n\n' \
+    "$MYGROUP" "$jobid"
+
+printf 'After completion, check results using:\n'
+printf 'cd %s/CPU_MultiGPU_dgemm_NVIDIA_results/%s\n' \
+    "$MYGROUP" "$jobid"
+printf 'cat CPU_MultiGPU_dgemm_NVIDIA.log\n\n'
+
+printf 'Kaya documentation:\n'
+printf 'https://docs.hpc.uwa.edu.au/docs\n'
