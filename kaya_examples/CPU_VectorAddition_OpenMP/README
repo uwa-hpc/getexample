@@ -1,0 +1,69 @@
+#!/bin/bash --login
+# This is the README file is an executable script.
+# To run type: ./README
+#
+# Example OBJECTIVE: to demonstrate CPU_VectorAddition_OpenMP.c example 
+# in GNU environment on Kaya.
+# CPU_VectorAddition_OpenMP.c is an OpenMP vector addition code
+# and restricted to a single node.
+#
+# CPU_VectorAddition_OpenMP.c is taken from the vector addition example.
+# cp the CPU_VectorAddition_OpenMP.c source code
+cp $GE_DIR/src/CPU_VectorAddition_OpenMP.c .
+
+
+# To run this code, we need to specify the number of tasks
+# and the number of OpenMP threads.
+# This information is located under CPU_VectorAddition_OpenMP.slurm
+# You can edit the SLURM as: code CPU_VectorAddition_OpenMP.slurm &
+
+# SLURM directives
+# 
+# Here we specify to SLURM we want 1 node (--nodes=1)
+# To compile this code in GNU Environment, we load the GNU compilers 
+# as shown below:
+module load gcc/14.3
+# Then, we set the total number of threads to 24 as shown below:
+# export OMP_NUM_THREADS=24
+# To launch a job, we specify to srun 1 OpenMP task (-n 1)
+# with 24 threads (-c 24)
+# Therefore, the srun command looks like:
+# srun -n 1 -c 24 ./$EXECUTABLE >> ${OUTPUT}
+
+# To compile the CPU_VectorAddition_OpenMP.c code with GNU
+gcc -O2 -fopenmp CPU_VectorAddition_OpenMP.c -o CPU_VectorAddition_OpenMP
+
+
+# To submit the job to Kaya
+jobid=$(sbatch --parsable CPU_VectorAddition_OpenMP.slurm)
+printf '\n'
+printf "%s\n" "The sbatch command returns what the jobid is for this job."
+printf "%s\n" "To check the status of your job, use the slurm command:"
+printf "%s\n" "squeue -u $USER"
+printf ' \n'
+printf "%s\n" "Your job will be run in $MYSCRATCH/run_CPU_VectorAddition_OpenMP/${jobid}."
+printf ' \n'
+printf "%s\n" "Your results will be saved in ${MYGROUP}/CPU_VectorAddition_OpenMP_results/${jobid}"
+printf "%s\n" "and the scratch directory will then be deleted."
+printf ' \n'
+printf "%s\n" "To check the results change to your jobid directory, type:"
+printf "%s\n" "cd ${MYGROUP}/CPU_VectorAddition_OpenMP_results/${jobid}"
+printf ' \n'
+printf "%s\n" "To view the results, use the cat command and type:"
+printf "%s\n" "cat CPU_VectorAddition_OpenMP.log"
+printf ' \n'
+printf "%s\n" " Kaya user shortcuts! "
+printf '%s %s\n' '$MYSCRATCH' "is an environment variable it is set to $MYSCRATCH"
+printf '%s %s\n' '$MYGROUP' "is an environment variable it is set to $MYGROUP"
+printf "%s\n" " example:  cd \$MYGROUP "
+
+printf ' \n'
+printf "%s\n" "more information about Kaya can be found at:"
+printf "%s\n" " https://docs.hpc.uwa.edu.au/docs"
+printf ' \n'
+printf "%s\n" "more information about SLURM and srun can be found at:"
+printf "%s\n" " https://docs.hpc.uwa.edu.au/docs/slurm"
+printf ' \n'
+printf "%s\n" "This example was taken from Oak Ridge Leadership Computing Facility:"
+printf "%s\n" " https://github.com/olcf/vector_addition_omp"
+printf ' \n'
