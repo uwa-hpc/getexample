@@ -1,0 +1,67 @@
+#!/bin/bash --login
+# This is the README file is an executable script.
+# To run type: ./README
+#
+# Example OBJECTIVE: to demonstrate CPU_GPU_VectorAddition_PGI.f90 example
+# in NVIDIA HPC SDK environment on Kaya.
+# CPU_GPU_VectorAddition_PGI.f90 is a Fortran code using OpenACC directives
+# to perform vector addition on an NVIDIA GPU.
+# It compares the CPU and GPU results and checks numerical correctness.
+
+# cp the CPU_GPU_VectorAddition_PGI.f90 source code
+cp $GE_DIR/src/CPU_GPU_VectorAddition_PGI.f90 .
+
+
+# To run this code, we need to specify the number of nodes used
+# and load the module for the NVIDIA HPC compilers.
+
+# This information is located under CPU_GPU_VectorAddition_PGI.slurm
+# You can edit the SLURM as: code CPU_GPU_VectorAddition_PGI.slurm
+
+# SLURM directives
+#
+# Here we specify to SLURM we want 1 node (--nodes=1)
+# To compile this code in NVIDIA HPC SDK Environment, we load the compiler
+# as shown below:
+module load nvhpc/25.5
+
+# To run the code, we simply execute the compiled program in the SLURM script.
+
+# To compile the CPU_GPU_VectorAddition_PGI.f90 code
+nvfortran -O3 -acc -Minfo=accel CPU_GPU_VectorAddition_PGI.f90 -o CPU_GPU_VectorAddition_PGI
+
+
+# To submit the job to Kaya
+jobid=$(sbatch --parsable CPU_GPU_VectorAddition_PGI.slurm)
+printf '\n'
+printf '%s\n' "The sbatch command returns what the jobid is for this job."
+printf '%s\n' "To check the status of your job, use the slurm command:"
+printf '%s\n' "squeue -u $USER"
+printf '%s\n' " "
+printf '%s\n' "Your job will be run in $MYSCRATCH/run_CPU_GPU_VectorAddition_PGI/${jobid}."
+printf '%s\n' " "
+printf '%s\n' "Your results will be saved in ${MYGROUP}/CPU_GPU_VectorAddition_PGI_results/${jobid}"
+printf '%s\n' "and the scratch directory will then be deleted."
+printf '%s\n' " "
+printf '%s\n' "To check the results change to your jobid directory, type:"
+printf '%s\n' "cd ${MYGROUP}/CPU_GPU_VectorAddition_PGI_results/${jobid}"
+printf '%s\n' " "
+printf '%s\n' "To view the results, use the cat command and type:"
+printf '%s\n' "cat CPU_GPU_VectorAddition_PGI.log"
+printf '%s\n' " "
+printf '%s\n' " Kaya user shortcuts! "
+printf '%s %s\n' '$MYSCRATCH' "is an environment variable it is set to $MYSCRATCH"
+printf '%s %s\n' '$MYGROUP' "is an environment variable it is set to $MYGROUP"
+printf '%s\n' " example:  cd \$MYGROUP "
+
+printf '%s\n' " "
+printf '%s\n' "more information about Kaya can be found at:"
+printf '%s\n' " https://docs.hpc.uwa.edu.au/docs"
+printf '%s\n' " "
+printf '%s\n' "more information about SLURM and srun can be found at:"
+printf '%s\n' " https://docs.hpc.uwa.edu.au/docs/slurm"
+printf '%s\n' " "
+printf '%s\n' "This information was taken from the Oak Ridge Leardership Computing Facility:"
+printf '%s\n' " https://github.com/olcf/PGI-Accelerator-Vector-Addition"
+printf '%s\n' " "
+
