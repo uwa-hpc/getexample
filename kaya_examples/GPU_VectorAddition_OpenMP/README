@@ -1,0 +1,65 @@
+#!/bin/bash --login
+# This is the README file is an executable script.
+# To run type: ./README
+#
+# Example OBJECTIVE: to demonstrate GPU_VectorAddition_OpenMP.c example
+# using OpenMP GPU offloading on Kaya.
+# GPU_VectorAddition_OpenMP.c is an OpenMP code that performs vector
+# addition on an NVIDIA GPU and is restricted to a single node.
+#
+# GPU_VectorAddition_OpenMP.c is taken from the vector addition example.
+# cp the GPU_VectorAddition_OpenMP.c source code
+cp $GE_DIR/src/GPU_VectorAddition_OpenMP.c .
+
+
+# To run this code, we need to specify the number of tasks,
+# CPU cores and GPUs.
+# This information is located under GPU_VectorAddition_OpenMP.slurm
+# You can edit the SLURM as: code GPU_VectorAddition_OpenMP.slurm &
+
+# SLURM directives
+#
+# Here we specify to SLURM we want 1 node (--nodes=1)
+# and 1 GPU (--gres=gpu:1).
+#
+# The NVIDIA HPC SDK compiler is loaded and the code is compiled
+# inside the GPU allocation so that -gpu=ccnative detects the
+# architecture of the allocated GPU.
+#
+# To launch the GPU code, we use:
+# OMP_TARGET_OFFLOAD=MANDATORY srun -n 1 -c 4 ./$EXECUTABLE >> ${OUTPUT}
+
+
+# To submit the job to Kaya
+jobid=$(sbatch --parsable GPU_VectorAddition_OpenMP.slurm)
+printf '\n'
+printf "%s\n" "The sbatch command returns what the jobid is for this job."
+printf "%s\n" "To check the status of your job, use the slurm command:"
+printf "%s\n" "squeue -u $USER"
+printf ' \n'
+printf "%s\n" "Your job will be run in $MYSCRATCH/run_GPU_VectorAddition_OpenMP/${jobid}."
+printf ' \n'
+printf "%s\n" "Your results will be saved in ${MYGROUP}/GPU_VectorAddition_OpenMP_results/${jobid}"
+printf "%s\n" "and the scratch directory will then be deleted."
+printf ' \n'
+printf "%s\n" "To check the results change to your jobid directory, type:"
+printf "%s\n" "cd ${MYGROUP}/GPU_VectorAddition_OpenMP_results/${jobid}"
+printf ' \n'
+printf "%s\n" "To view the results, use the cat command and type:"
+printf "%s\n" "cat GPU_VectorAddition_OpenMP.log"
+printf ' \n'
+printf "%s\n" " Kaya user shortcuts! "
+printf '%s %s\n' '$MYSCRATCH' "is an environment variable it is set to $MYSCRATCH"
+printf '%s %s\n' '$MYGROUP' "is an environment variable it is set to $MYGROUP"
+printf "%s\n" " example:  cd \$MYGROUP "
+
+printf ' \n'
+printf "%s\n" "more information about Kaya can be found at:"
+printf "%s\n" " https://docs.hpc.uwa.edu.au/docs"
+printf ' \n'
+printf "%s\n" "more information about SLURM and srun can be found at:"
+printf "%s\n" " https://docs.hpc.uwa.edu.au/docs/slurm"
+printf ' \n'
+printf "%s\n" "This example was taken from Oak Ridge Leadership Computing Facility:"
+printf "%s\n" " https://github.com/olcf/vector_addition_omp"
+printf ' \n'
