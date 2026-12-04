@@ -1,0 +1,2 @@
+# Ignore SLURM job output logs
+ompvv_kaya_intel_*.out
