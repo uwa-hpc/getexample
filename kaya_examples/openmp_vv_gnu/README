@@ -1,0 +1,42 @@
+#!/bin/bash --login
+# This README file is an executable script.
+# To run, type: ./README
+#
+# Example OBJECTIVE:
+#   Verify OpenMP multi-threading on Kaya using the uwa-hpc/OpenMP_VV
+#   Validation & Verification suite and Kaya's GNU OpenMP examples
+#   (helloOmp_gnuC and fortran_helloOpenMP_gnu) with GCC 14.3.0.
+#
+# SLURM directives are configured in run_kaya_ompvv_gcc.slurm:
+#   - Partition: work (--partition=work)
+#   - Resources: 1 node (--nodes=1), 4 CPUs (--cpus-per-task=4)
+#   - Compiler : module load gcc/14.3.0
+
+# 1. Clone uwa-hpc/OpenMP_VV into $HOME if not already present
+if [ ! -d "$HOME/OpenMP_VV" ]; then
+    printf '%s\n' "Cloning OpenMP_VV into $HOME/OpenMP_VV..."
+    git clone https://github.com/uwa-hpc/OpenMP_VV.git "$HOME/OpenMP_VV"
+fi
+
+# 2. Submit the SLURM verification job to Kaya
+jobid=$(sbatch --parsable run_kaya_ompvv_gcc.slurm)
+
+printf '\n'
+printf '%s\n' "Submitted OpenMP_VV (GCC) job with ID: ${jobid}"
+printf '\n'
+printf '%s\n' "To check the status of your job, run:"
+printf '%s\n' "  squeue -u $USER"
+printf '\n'
+printf '%s\n' "Once finished, view the verification report in this directory:"
+printf '%s\n' "  cat ompvv_kaya_gcc_${jobid}.out"
+printf '\n'
+printf '%s\n' "Expected Output:"
+printf '%s\n' "  - PASS status for helloOmp_gnu.c and fortran_helloOpenMP_gnu.F"
+printf '%s\n' "  - 4 parallel threads (Thread 0 to 3) in the runtime output"
+printf '\n'
+printf '%s\n' "More information about Kaya can be found at:"
+printf '%s\n' "  https://docs.hpc.uwa.edu.au/docs"
+printf '\n'
+printf '%s\n' "More information about SLURM and srun can be found at:"
+printf '%s\n' "  https://docs.hpc.uwa.edu.au/docs/slurm"
+printf '\n'
