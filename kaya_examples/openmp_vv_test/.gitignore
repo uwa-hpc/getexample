@@ -1,2 +1,0 @@
-# Ignore SLURM job output logs generated during testing
-ompvv_kaya_*.out
